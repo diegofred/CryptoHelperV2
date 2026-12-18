@@ -51,3 +51,43 @@ main {
 .freshness.fresh { color: #4ade80; }
 .freshness.aging { color: #facc15; }
 .freshness.stale { color: #f87171; }
+
+.top-nav {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #232833;
+  background: #0c0e12;
+}
+
+.top-nav a {
+  color: #8b93a3;
+  text-decoration: none;
+  margin-right: 1.25rem;
+}
+
+.top-nav a:hover {
+  color: #e2e6ee;
+}
+
+.positive { color: #4ade80; }
+.negative { color: #f87171; }
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.summary-card {
+  border: 1px solid #232833;
+  border-radius: 6px;
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+h2 {
+  font-size: 1.1rem;
+  margin-top: 1.5rem;
+}

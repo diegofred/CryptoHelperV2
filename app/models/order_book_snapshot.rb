@@ -6,6 +6,10 @@ class OrderBookSnapshot < ApplicationRecord
   scope :synchronized, -> { where(synchronized: true) }
   scope :ordered, -> { order(captured_at: :desc) }
 
+  def self.latest_per_market
+    select("DISTINCT ON (market_id) *").order(:market_id, captured_at: :desc)
+  end
+
   def self.latest_for(market)
     where(market: market).ordered.first
   end

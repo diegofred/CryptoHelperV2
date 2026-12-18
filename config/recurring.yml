@@ -18,6 +18,14 @@ development:
     class: CollectOrderBooksJob
     schedule: every 30 seconds
 
+  detect_arbitrage_opportunities:
+    class: DetectArbitrageOpportunitiesJob
+    schedule: every 30 seconds
+
+  expire_opportunities:
+    class: ExpireOpportunitiesJob
+    schedule: every 1 minute
+
   prune_snapshots:
     class: PruneSnapshotsJob
     schedule: every day at 4am
@@ -34,6 +42,14 @@ production:
   collect_order_books:
     class: CollectOrderBooksJob
     schedule: every 30 seconds
+
+  detect_arbitrage_opportunities:
+    class: DetectArbitrageOpportunitiesJob
+    schedule: every 30 seconds
+
+  expire_opportunities:
+    class: ExpireOpportunitiesJob
+    schedule: every 1 minute
 
   prune_snapshots:
     class: PruneSnapshotsJob

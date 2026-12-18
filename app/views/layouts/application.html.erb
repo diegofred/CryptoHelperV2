@@ -24,6 +24,13 @@
   </head>
 
   <body>
-    <%= yield %>
+    <nav class="top-nav">
+      <%= link_to "Markets", root_path %>
+      <%= link_to "Opportunities", opportunities_path %>
+      <%= link_to "History", opportunities_path(history: true) %>
+    </nav>
+    <main>
+      <%= yield %>
+    </main>
   </body>
 </html>

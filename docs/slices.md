@@ -100,7 +100,7 @@ Source of truth for scope: `poc.md`. Working conventions: `AGENTS.md`.
 
 ---
 
-## Slice 4 — Detection pipeline + opportunity history ⬜
+## Slice 4 — Detection pipeline + opportunity history ✅
 
 **Goal:** opportunities detected, deduplicated, persisted and browsable.
 
@@ -113,7 +113,15 @@ Source of truth for scope: `poc.md`. Working conventions: `AGENTS.md`.
 
 **Out of scope:** WebSocket-driven detection (Slice 5 switches the data source), simulations.
 
-**Done when:** detection runs on REST data without duplicate records; stale data rejected; history queryable.
+**Done when:** detection runs on REST data without duplicate records; stale data rejected; history queryable. ✅ (verified live: 100 candidates upserted from 20 markets, 18 profitable, UI list/detail render)
+
+**Design decisions**
+- Persisted strategies: `triangular`, `intra_market_spread`, `cross_market`. Cross-market candidates store the rate comparison (direct/indirect rates, advantage %) in the `cycle` JSONB with `net_profit`/`net_roi` nil — the actionable closed-cycle version is already covered by triangular detection.
+- Dedup: partial unique index on `(exchange_id, fingerprint) WHERE expired_at IS NULL`; re-detections update metrics in place (`detected_at` = first seen, `last_seen_at` = most recent — `last_seen_at` added beyond spec §6 for TTL expiry).
+- Expiry: `ExpireOpportunitiesJob` marks opportunities not re-detected within `OPPORTUNITY_TTL_SECONDS` (90s) as `expired`.
+- Freshness: detector gates books with `DETECTION_MAX_AGE_SECONDS` (90s, REST-polling mode); the strict 3s `MARKET_DATA_MAX_AGE_SECONDS` gate applies to real-time WebSocket data in Slice 5.
+- Capital: two-pass evaluation — nominal pass finds the liquidity bottleneck, final pass evaluates at `DETECTION_CAPITAL_FRACTION` (10%) of it; full bottleneck stored as `max_executable_amount`.
+- `insufficient_liquidity` / `invalid_route` / `stale_data` statuses exist on the model but are not persisted by detection (invalid evaluations are skipped, stale books excluded).
 
 ---
 

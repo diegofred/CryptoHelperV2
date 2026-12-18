@@ -7,6 +7,7 @@ module Arbitrage
   CrossMarketComparison = Data.define(
     :from_currency,
     :to_currency,
+    :direct_market_id,
     :direct_rate,
     :indirect_rate,
     :indirect_steps,
@@ -35,6 +36,7 @@ module Arbitrage
         CrossMarketComparison.new(
           from_currency: from_currency,
           to_currency: to_currency,
+          direct_market_id: direct.market_id,
           direct_rate: direct_rate,
           indirect_rate: indirect_rate,
           indirect_steps: steps,

@@ -21,6 +21,23 @@ module AppSettings
     ENV.fetch("MARKET_DATA_MAX_AGE_SECONDS", "3").to_i
   end
 
+  # Relaxed freshness threshold for REST-polling detection mode; the strict
+  # MARKET_DATA_MAX_AGE_SECONDS gate applies to real-time (WebSocket) data.
+  def detection_max_age_seconds
+    ENV.fetch("DETECTION_MAX_AGE_SECONDS", "90").to_i
+  end
+
+  # An opportunity not re-detected within this window is marked expired.
+  def opportunity_ttl_seconds
+    ENV.fetch("OPPORTUNITY_TTL_SECONDS", "90").to_i
+  end
+
+  # Fraction of a route's liquidity bottleneck used as the evaluation
+  # capital during detection (avoids consuming full book depth).
+  def detection_capital_fraction
+    BigDecimal(ENV.fetch("DETECTION_CAPITAL_FRACTION", "0.1"))
+  end
+
   def market_snapshot_interval_seconds
     ENV.fetch("MARKET_SNAPSHOT_INTERVAL", "60").to_i
   end

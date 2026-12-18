@@ -32,4 +32,23 @@ FactoryBot.define do
     captured_at { Time.current }
     synchronized { true }
   end
+
+  factory :arbitrage_opportunity do
+    association :exchange, factory: :exchange
+    strategy { "triangular" }
+    sequence(:fingerprint) { |n| "triangular:C#{n}" }
+    cycle { { "nodes" => %w[BTC CLP ETH], "legs" => [] } }
+    initial_currency { "BTC" }
+    initial_amount { BigDecimal("1") }
+    final_amount { BigDecimal("1.03") }
+    gross_profit { BigDecimal("0.03") }
+    total_fees { BigDecimal("0.001") }
+    estimated_slippage { BigDecimal("0.0005") }
+    net_profit { BigDecimal("0.029") }
+    net_roi { BigDecimal("2.9") }
+    max_executable_amount { BigDecimal("10") }
+    status { "profitable" }
+    detected_at { Time.current }
+    last_seen_at { Time.current }
+  end
 end

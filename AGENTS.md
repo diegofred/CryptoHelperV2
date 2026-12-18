@@ -40,7 +40,7 @@ Tracked in `docs/slices.md` (scope, acceptance criteria, completion status per s
 1. Exchange adapter interface + Buda REST client + `SyncMarketsJob` + Exchange/Market models. **Done.**
 2. Market data via REST: snapshot models, ticker/order-book collection jobs, freshness validator, Markets page. **Done.**
 3. Arbitrage engine (pure domain, no I/O): GraphBuilder, CycleFinder (2–3 legs), OrderBookSimulator, ProfitabilityCalculator. **Done.**
-4. Detection pipeline + opportunity history: detector job polling DB, fingerprint dedup, expiration, opportunities UI.
+4. Detection pipeline + opportunity history: detector job polling DB, fingerprint dedup, expiration, opportunities UI. **Done.**
 5. WebSocket consumer: separate market_data process, book-sync/book-changed handling, REST recovery, market allowlist.
 6. Simulations: create/runner/report + `ArbitrageSimulation` + capital-scenario UI.
 7. Dashboard: overview metrics, historical profitability chart, settings.

@@ -10,9 +10,37 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_190100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "arbitrage_opportunities", force: :cascade do |t|
+    t.bigint "exchange_id", null: false
+    t.string "strategy", null: false
+    t.string "fingerprint", null: false
+    t.jsonb "cycle", null: false
+    t.string "initial_currency", null: false
+    t.decimal "initial_amount", precision: 30, scale: 18
+    t.decimal "final_amount", precision: 30, scale: 18
+    t.decimal "gross_profit", precision: 30, scale: 18
+    t.decimal "total_fees", precision: 30, scale: 18
+    t.decimal "estimated_slippage", precision: 14, scale: 10
+    t.decimal "net_profit", precision: 30, scale: 18
+    t.decimal "net_roi", precision: 14, scale: 6
+    t.decimal "max_executable_amount", precision: 30, scale: 18
+    t.string "status", default: "unprofitable", null: false
+    t.datetime "detected_at", null: false
+    t.datetime "last_seen_at", null: false
+    t.datetime "expired_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["detected_at"], name: "index_arbitrage_opportunities_on_detected_at"
+    t.index ["exchange_id", "fingerprint"], name: "index_arbitrage_opportunities_active_fingerprint", unique: true, where: "(expired_at IS NULL)"
+    t.index ["exchange_id"], name: "index_arbitrage_opportunities_on_exchange_id"
+    t.index ["fingerprint"], name: "index_arbitrage_opportunities_on_fingerprint"
+    t.index ["last_seen_at"], name: "index_arbitrage_opportunities_on_last_seen_at"
+    t.index ["status"], name: "index_arbitrage_opportunities_on_status"
+  end
 
   create_table "exchanges", force: :cascade do |t|
     t.string "name"
@@ -219,6 +247,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_190100) do
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
+  add_foreign_key "arbitrage_opportunities", "exchanges"
   add_foreign_key "market_snapshots", "markets"
   add_foreign_key "markets", "exchanges"
   add_foreign_key "order_book_snapshots", "markets"

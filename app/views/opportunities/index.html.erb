@@ -1,0 +1,44 @@
+<div class="page-header">
+  <h1><%= @history ? "Opportunity History" : "Arbitrage Opportunities" %></h1>
+  <p class="muted">
+    <% if @history %>
+      <%= link_to "&larr; Active opportunities".html_safe, opportunities_path %> &middot; <%= @opportunities.size %> most recent expired
+    <% else %>
+      <%= @opportunities.size %> active &middot; <%= link_to "#{@expired_count} in history", opportunities_path(history: true) %> &middot; detection over REST snapshots
+    <% end %>
+  </p>
+</div>
+
+<table class="market-table">
+  <thead>
+    <tr>
+      <th>Strategy</th>
+      <th>Route</th>
+      <th class="num">Initial</th>
+      <th class="num">Final</th>
+      <th class="num">Net profit</th>
+      <th class="num">Net ROI</th>
+      <th class="num">Max executable</th>
+      <th>Status</th>
+      <th>Last seen</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @opportunities.each do |opportunity| %>
+      <tr>
+        <td><%= opportunity.strategy %></td>
+        <td><%= link_to opportunity.route_label, opportunity_path(opportunity) %></td>
+        <td class="num"><%= format_amount(opportunity.initial_amount, opportunity.initial_currency) %></td>
+        <td class="num"><%= format_amount(opportunity.final_amount, final_currency(opportunity)) %></td>
+        <td class="num"><%= format_amount(opportunity.net_profit, opportunity.initial_currency) %></td>
+        <td class="num <%= roi_class(opportunity.net_roi) %>"><%= format_roi(opportunity.net_roi) %></td>
+        <td class="num"><%= format_amount(opportunity.max_executable_amount, opportunity.initial_currency) %></td>
+        <td class="<%= status_class(opportunity.status) %>"><%= opportunity.status %></td>
+        <td><%= time_ago_in_words(opportunity.last_seen_at) %> ago</td>
+      </tr>
+    <% end %>
+    <% if @opportunities.empty? %>
+      <tr><td colspan="9" class="muted">No active opportunities detected yet.</td></tr>
+    <% end %>
+  </tbody>
+</table>
