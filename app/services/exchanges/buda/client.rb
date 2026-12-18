@@ -13,19 +13,38 @@ module Exchanges
       end
 
       def get(path)
-        uri = URI.join("#{@base_url}/", path.delete_prefix("/"))
-        response = http(uri).get(uri, headers)
+        request(uri_for(path)) { |uri| http(uri).get(uri, headers) }
+      end
+
+      def post(path, body)
+        request(uri_for(path)) do |uri|
+          http(uri).post(
+            uri,
+            JSON.generate(body),
+            headers.merge("Content-Type" => "application/json")
+          )
+        end
+      end
+
+      private
+
+      def uri_for(path)
+        URI.join("#{@base_url}/", path.delete_prefix("/"))
+      end
+
+      def request(uri)
+        response = yield(uri)
 
         case response
         when Net::HTTPSuccess
           parse(response.body)
         when Net::HTTPNotFound
-          raise NotFoundError, "404 on GET #{uri}"
+          raise NotFoundError, "404 on #{uri}"
         else
-          raise ApiError, "#{response.code} on GET #{uri}"
+          raise ApiError, "#{response.code} on #{uri}"
         end
       rescue Net::OpenTimeout, Net::ReadTimeout, Errno::ECONNREFUSED, SocketError => e
-        raise ApiError, "connection failure on GET #{uri}: #{e.class}"
+        raise ApiError, "connection failure on #{uri}: #{e.class}"
       end
 
       private

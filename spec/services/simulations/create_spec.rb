@@ -1,7 +1,19 @@
 require "rails_helper"
 
 RSpec.describe Simulations::Create do
-  subject(:service) { described_class.new }
+  subject(:service) { described_class.new(quotation_validator: quotation_validator) }
+
+  let(:quotation_validator) do
+    validator = Simulations::QuotationValidator.new(quotations: quotations_double)
+    allow(quotations_double).to receive(:fetch).and_return(
+      Exchanges::Buda::QuotationData.new(
+        market_id: "BTC-CLP", type: "ask_given_size", amount: d("1"),
+        gross_exchanged: d("100"), fee: d("0.8"), net_received: d("99.2"), incomplete?: false
+      )
+    )
+    validator
+  end
+  let(:quotations_double) { instance_double(Exchanges::Buda::Quotations) }
 
   let(:exchange) { create(:exchange, slug: "buda", name: "Buda.com") }
   let(:market) { create(:market, exchange: exchange, market_id: "BTC-CLP") }
@@ -35,6 +47,10 @@ RSpec.describe Simulations::Create do
     expect(simulation.market_data_timestamp).to be_present
     expect(simulation.execution_details["legs"].size).to eq(2)
     expect(simulation.execution_details["assumptions"]["books"]).to have_key("BTC-CLP")
+    validation = simulation.execution_details["quotation_validation"]
+    expect(validation.size).to eq(2)
+    expect(validation.first["buda_output"]).to be_present
+    expect(validation.first["delta_percentage"]).to be_present
   end
 
   it "records a failed simulation when data is missing" do
