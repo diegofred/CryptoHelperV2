@@ -34,7 +34,7 @@ Run the web server and `bin/jobs` as separate processes. Long-lived processes (W
 
 ## Implementation slices
 
-Confirmed plan (decisions: engine before WebSocket; cross-market = path comparison + intra-market spread; detection via Solid Queue job polling persisted book state; RSpec):
+Tracked in `docs/slices.md` (scope, acceptance criteria, completion status per slice).
 
 0. Foundation — Rails 8 + PostgreSQL + Solid Queue + RSpec + env config + BigDecimal guard. **Done.**
 1. Exchange adapter interface + Buda REST client + `SyncMarketsJob` + Exchange/Market models.

@@ -1,0 +1,147 @@
+# Implementation Slices — Tracking
+
+Source of truth for scope: `poc.md`. Working conventions: `AGENTS.md`.
+
+**Status legend:** ⬜ not started · 🔄 in progress · ✅ done
+
+## Confirmed decisions
+
+| Decision | Choice |
+|---|---|
+| Build order | Arbitrage engine (pure domain) before WebSocket consumer |
+| Cross-market arbitrage | Path comparison (direct vs 2-leg indirect routes) **plus** intra-market spread as a separate strategy |
+| Detection trigger | Recurring Solid Queue job polling persisted current book state |
+| Test framework | RSpec + FactoryBot, deterministic fixtures, WebMock with `live_api` tagged specs |
+| WS market scope | `MARKET_SUBSCRIPTION_ALLOWLIST` env var; empty = top markets by volume capped at `MARKET_SUBSCRIPTION_CAP` (20) |
+| Snapshot retention | Prune snapshots older than `SNAPSHOT_RETENTION_DAYS` (30) |
+| Opportunity dedup | Fingerprint = sorted currency route + strategy + exchange; upsert while active, new record only after `expired_at` |
+| UI authentication | None for the PoC (single-user local tool) |
+
+---
+
+## Slice 0 — Foundation ✅
+
+**Goal:** runnable skeleton with conventions enforced.
+
+**Scope**
+- Rails 8.1 + PostgreSQL 18, Ruby 3.4.3 (asdf, `.tool-versions`)
+- Solid Queue as job adapter for all environments; queue tables in primary DB (migration `20261218120000_create_solid_queue_tables`)
+- RSpec + FactoryBot + WebMock (`live_api: true` specs excluded by default)
+- BigDecimal conventions: `d()` spec helper + `spec/lint/no_floats_spec.rb` guard (no float literals / `to_f` in `app/{models,services,lib,jobs}`)
+- Env-driven settings: `app/lib/app_settings.rb` (poc.md §10) + `.env.example`
+- Structured JSON logging in production (`lib/logging/json_formatter.rb`)
+- `AGENTS.md` with commands, architecture and conventions
+
+**Done when:** app boots, `db:prepare` works, `bin/jobs` runs jobs end-to-end, specs + rubocop green. ✅ (verified: enqueue → worker execution)
+
+---
+
+## Slice 1 — Exchange adapter + Buda REST client ⬜
+
+**Goal:** exchange-agnostic adapter interface with a working Buda implementation; markets synchronized.
+
+**Scope**
+- `ExchangeAdapter` interface: `fetch_markets`, `fetch_tickers`, `fetch_order_book`, `subscribe_order_books`, `normalize_market`, `normalize_order_book`
+- `app/services/exchanges/buda/`: `client.rb`, `markets.rb`, `tickers.rb`, `order_book.rb`, `normalizer.rb` (Buda `[amount, currency]` string pairs → BigDecimal)
+- HTTP timeouts, response validation, error handling (poc.md §11)
+- `Exchange` + `Market` models (unique index `exchange_id + market_id`), `SyncMarketsJob` (idempotent upsert)
+- Tests: fixtures-based unit tests + `live_api` integration tests
+
+**Out of scope:** WebSocket (`subscribe_order_books` raises `NotImplementedError` until Slice 5), private/authenticated endpoints.
+
+**Done when:** `SyncMarketsJob` populates all Buda markets idempotently; adapter unit tests pass against recorded fixtures.
+
+---
+
+## Slice 2 — Market data via REST (fallback mode) ⬜
+
+**Goal:** end-to-end market data flow without WebSocket.
+
+**Scope**
+- `MarketSnapshot` + `OrderBookSnapshot` models (JSONB bids/asks, `synchronized` flag, explicit decimal precision)
+- `CollectTickersJob`, `CollectOrderBooksJob` (REST polling, rate-limit aware)
+- `FreshnessValidator` (`MARKET_DATA_MAX_AGE_SECONDS`, default 3s) — stale/unsynchronized data flagged
+- Snapshot persistence at `MARKET_SNAPSHOT_INTERVAL`; retention pruning job
+- Markets page UI: market, base/quote, best bid/ask, spread, volume, freshness
+
+**Out of scope:** WebSocket live updates, arbitrage detection.
+
+**Done when:** REST polling keeps fresh snapshots for all active markets; Markets page shows live bid/ask/spread/freshness.
+
+---
+
+## Slice 3 — Arbitrage engine (pure domain) ⬜
+
+**Goal:** the core calculation engine, fully unit-tested, zero I/O.
+
+**Scope**
+- `GraphBuilder`: currencies as nodes, each market as two directed edges (Base→Quote sells into bids; Quote→Base buys from asks)
+- `CycleFinder`: 2- and 3-leg cycles (`ARBITRAGE_MAX_CYCLE_LENGTH`), dedup of rotations/reversals
+- `OrderBookSimulator`: level-by-level consumption, effective execution price, min-order checks, remaining capital per leg
+- `ProfitabilityCalculator`: fees per leg, slippage, `net_profit`, `net_roi`, max executable capital (route bottleneck liquidity)
+- Strategy outputs: triangular (3-leg closed cycles), cross-market path comparison (direct vs 2-leg indirect), intra-market spread (2-leg same market)
+
+**Out of scope:** persistence, jobs, UI, live data — pure value objects in, results out.
+
+**Done when:** full §12 unit suite passes on deterministic fixtures (graph, cycles, conversion, book consumption, fees, slippage, profitability, precision).
+
+---
+
+## Slice 4 — Detection pipeline + opportunity history ⬜
+
+**Goal:** opportunities detected, deduplicated, persisted and browsable.
+
+**Scope**
+- `OpportunityDetector`: engine + freshness gate (rejects stale/unsynchronized data)
+- `DetectArbitrageOpportunitiesJob`: recurring, polls persisted current book state
+- `ArbitrageOpportunity` model + fingerprint dedup (no duplicates on repeated updates)
+- Status lifecycle: `profitable`, `unprofitable`, `expired`, `stale_data`, `insufficient_liquidity`, `invalid_route`; `ExpireOpportunitiesJob`
+- Opportunities list + detail UI (route, per-leg breakdown, order book side, effective price, fees, slippage, capital)
+
+**Out of scope:** WebSocket-driven detection (Slice 5 switches the data source), simulations.
+
+**Done when:** detection runs on REST data without duplicate records; stale data rejected; history queryable.
+
+---
+
+## Slice 5 — WebSocket consumer (market_data process) ⬜
+
+**Goal:** real-time order books in a dedicated long-lived process.
+
+**Scope**
+- `websocket_client.rb`: `wss://realtime.buda.com/sub?channel=book%40<market_id>`, allowlist/cap-based subscription
+- `book-sync` (full snapshot) / `book-changed` (delta: side, price level, amount change — handle level upsert/delete)
+- In-memory `order_book_manager.rb` + `synchronizer.rb`; REST recovery on gap/disconnect; reconnection handling
+- Persist normalized current state to PostgreSQL; periodic historical snapshots
+- Switch detection data source to fresh state; `collector.rb` for REST fallback/recovery
+
+**Out of scope:** private channels, trades channel.
+
+**Done when:** kill/restart recovery test passes; detection consumes fresh in-memory-synced state; no analysis on unsynchronized books.
+
+---
+
+## Slice 6 — Simulations ⬜
+
+**Goal:** replay opportunities with configurable capital.
+
+**Scope**
+- `Simulations::Create`, `Runner`, `ReportBuilder`
+- `ArbitrageSimulation` model with retained `market_data_timestamp` and JSONB `execution_details`
+- UI: select opportunity, capital scenarios (`DEFAULT_SIMULATION_CURRENCY`/`CAPITAL`), fee/slippage assumptions
+- Simulation history
+
+**Done when:** a simulation with the opportunity's original inputs reproduces its math; history queryable.
+
+---
+
+## Slice 7 — Dashboard + polish ⬜
+
+**Goal:** overview and Definition of Done.
+
+**Scope**
+- Overview: markets monitored, active opportunities, best net ROI, potential profit, data connection status, latest update, recent opportunities
+- Historical profitability chart; settings page
+- Housekeeping: retention job, log review, rubocop/brakeman clean
+
+**Done when:** every item of poc.md §15 (Definition of Done, items 1–13) verified end-to-end.
