@@ -36,7 +36,7 @@ Source of truth for scope: `poc.md`. Working conventions: `AGENTS.md`.
 
 ---
 
-## Slice 1 — Exchange adapter + Buda REST client ⬜
+## Slice 1 — Exchange adapter + Buda REST client ✅
 
 **Goal:** exchange-agnostic adapter interface with a working Buda implementation; markets synchronized.
 
@@ -49,7 +49,7 @@ Source of truth for scope: `poc.md`. Working conventions: `AGENTS.md`.
 
 **Out of scope:** WebSocket (`subscribe_order_books` raises `NotImplementedError` until Slice 5), private/authenticated endpoints.
 
-**Done when:** `SyncMarketsJob` populates all Buda markets idempotently; adapter unit tests pass against recorded fixtures.
+**Done when:** `SyncMarketsJob` populates all Buda markets idempotently; adapter unit tests pass against recorded fixtures. ✅ (verified: 26 markets synced live, rerun idempotent, 33 unit specs + 3 live specs green)
 
 ---
 

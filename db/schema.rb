@@ -10,9 +10,36 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_182000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "exchanges", force: :cascade do |t|
+    t.string "name"
+    t.string "slug"
+    t.boolean "active"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["slug"], name: "index_exchanges_on_slug", unique: true
+  end
+
+  create_table "markets", force: :cascade do |t|
+    t.bigint "exchange_id", null: false
+    t.string "market_id", null: false
+    t.string "base_currency", null: false
+    t.string "quote_currency", null: false
+    t.decimal "maker_fee", precision: 8, scale: 4
+    t.decimal "taker_fee", precision: 8, scale: 4
+    t.decimal "minimum_order_amount", precision: 30, scale: 18
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["active"], name: "index_markets_on_active"
+    t.index ["base_currency"], name: "index_markets_on_base_currency"
+    t.index ["exchange_id", "market_id"], name: "index_markets_on_exchange_id_and_market_id", unique: true
+    t.index ["exchange_id"], name: "index_markets_on_exchange_id"
+    t.index ["quote_currency"], name: "index_markets_on_quote_currency"
+  end
 
   create_table "solid_queue_batch_executions", force: :cascade do |t|
     t.bigint "job_id", null: false
@@ -164,6 +191,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
+  add_foreign_key "markets", "exchanges"
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
   add_foreign_key "solid_queue_batch_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
