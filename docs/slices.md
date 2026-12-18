@@ -75,7 +75,7 @@ Source of truth for scope: `poc.md`. Working conventions: `AGENTS.md`.
 
 ---
 
-## Slice 3 — Arbitrage engine (pure domain) ⬜
+## Slice 3 — Arbitrage engine (pure domain) ✅
 
 **Goal:** the core calculation engine, fully unit-tested, zero I/O.
 
@@ -88,7 +88,15 @@ Source of truth for scope: `poc.md`. Working conventions: `AGENTS.md`.
 
 **Out of scope:** persistence, jobs, UI, live data — pure value objects in, results out.
 
-**Done when:** full §12 unit suite passes on deterministic fixtures (graph, cycles, conversion, book consumption, fees, slippage, profitability, precision).
+**Done when:** full §12 unit suite passes on deterministic fixtures (graph, cycles, conversion, book consumption, fees, slippage, profitability, precision). ✅ (31 engine specs; smoke-tested against 20 real Buda books → 40 cycles evaluated)
+
+**Design decisions**
+- Engine input is `Arbitrage::MarketBook` (pure data) — zero I/O, no ActiveRecord; Slice 4 wires DB snapshots into it.
+- Fees are fractions applied to the received amount (`taker_fee / 100`); per-leg fees are compounded back to the starting currency through the remaining legs' simulated rates.
+- Cycle dedup: rotations emitted once (canonical start = lexicographically smallest currency); 2-leg cycles are reversal-deduped (same trade set); 3-leg opposite directions are kept (different book sides = different trades).
+- Cross-market comparison uses fee-adjusted top-of-book marginal rates; the actionable closed-cycle version is covered by triangular detection.
+- `max_executable_amount` = min over legs of fill capacity converted back to the starting currency via preceding legs' rates.
+- Minimum order: sell checks input vs `minimum_order_amount`; buy checks the gross base received.
 
 ---
 
