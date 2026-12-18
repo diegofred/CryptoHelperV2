@@ -70,10 +70,11 @@ operations:
     guidance:
       - "After the last task of a change that touches the web UI, run the
         `openspec-evidence-evaluator` skill (Playwright domain-expert validation of
-        every screen) and leave its report in `openspec/changes/<change>/evidence/`.
+        every screen) and leave its report and captures in `openspec/evidence/<change>/`.
         Resolve Blocker/Major findings before archiving."
   archive:
     guidance:
       - Summarize the archive outcome before finishing, noting any spec deltas applied.
-      - "If the change has an `evidence/` folder, reference the evidence-report verdict
-        (PASS / PASS WITH NOTES / FAIL) in the archive summary; do not archive on FAIL."
+      - "If the change has an evidence folder at `openspec/evidence/<change>/`, reference the
+        evidence-report verdict (PASS / PASS WITH NOTES / FAIL) in the archive summary; do not
+        archive on FAIL."

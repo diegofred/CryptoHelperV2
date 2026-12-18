@@ -34,8 +34,10 @@ numbers is a finding.
 ## Setup
 
 1. If a change name is known (e.g. the active change in `openspec/changes/`),
-   create its evidence folder: `openspec/changes/<change>/evidence/`.
-   Otherwise use `tmp/evidence/`.
+   create its evidence folder: `openspec/evidence/<change>/`. ALL evidence
+   captures (screenshots, DOM extracts, the report) for a change live in that
+   folder — never inside `openspec/changes/<change>/`. Otherwise use
+   `tmp/evidence/`.
 2. Check whether the dev server is already up (`curl -sf http://localhost:3000/up`).
    If not, start it in the background: `bin/rails server` (never inside a request
    process; run it as its own background shell).
@@ -167,7 +169,8 @@ story:
 
 ## Evidence report
 
-Write `evidence-report.md` in the evidence folder (§ Setup step 1) with:
+Write `evidence-report.md` in the change's evidence folder
+(`openspec/evidence/<change>/`, § Setup step 1) with:
 
 1. **Header**: change name, date, viewport list, whether data was seeded.
 2. **Per-page sections**: screenshot file names, checks performed (A–E), findings.
@@ -183,7 +186,8 @@ Save screenshots next to the report with descriptive names
 
 - Report the verdict and the findings table to the user concisely.
 - Do NOT fix code unless the user asks. If this ran as the final step of an
-  OpenSpec change, leave the report in the change folder so the archive step can
-  reference it; unresolved Blocker/Major findings should be raised before archive.
+  OpenSpec change, leave the report in `openspec/evidence/<change>/` so the
+  archive step can reference it; unresolved Blocker/Major findings should be
+  raised before archive.
 - Never hit the real Buda API from this evaluation beyond what the app itself
   does; never submit orders or withdrawals anywhere, ever.

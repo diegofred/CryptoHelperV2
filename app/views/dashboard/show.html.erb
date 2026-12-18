@@ -36,7 +36,15 @@
 </div>
 
 <h2>Historical profitability</h2>
-<%= profitability_chart_svg(@stats.profitability_series) %>
+<% if @stats.profitability_series.size < 2 %>
+  <%= render "shared/empty_state",
+        title: "No profitability history yet",
+        description: "Net ROI from closed-cycle opportunities will be charted here once detections accumulate." %>
+<% else %>
+  <div class="chart" data-controller="chart">
+    <script type="application/json" data-chart-target="data"><%= profitability_chart_data(@stats.profitability_series) %></script>
+  </div>
+<% end %>
 
 <h2>Recent opportunities</h2>
 <% if @stats.recent_opportunities.empty? %>
