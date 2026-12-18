@@ -85,4 +85,5 @@
   </table>
 <% end %>
 
+<%= link_to "Simulate this opportunity", new_simulation_path(opportunity_id: @opportunity.id) %> &middot;
 <%= link_to "&larr; Back to opportunities".html_safe, opportunities_path %>

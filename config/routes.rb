@@ -8,6 +8,7 @@ Rails.application.routes.draw do
   root "markets#index"
   resources :markets, only: :index
   resources :opportunities, only: %i[index show]
+  resources :simulations, only: %i[index new create show]
 
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest

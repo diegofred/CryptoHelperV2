@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_220000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -40,6 +40,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_210000) do
     t.index ["fingerprint"], name: "index_arbitrage_opportunities_on_fingerprint"
     t.index ["last_seen_at"], name: "index_arbitrage_opportunities_on_last_seen_at"
     t.index ["status"], name: "index_arbitrage_opportunities_on_status"
+  end
+
+  create_table "arbitrage_simulations", force: :cascade do |t|
+    t.bigint "arbitrage_opportunity_id", null: false
+    t.string "initial_currency", null: false
+    t.decimal "initial_amount", precision: 30, scale: 18, null: false
+    t.decimal "final_amount", precision: 30, scale: 18
+    t.decimal "net_profit", precision: 30, scale: 18
+    t.decimal "net_roi", precision: 14, scale: 6
+    t.jsonb "execution_details", default: {}, null: false
+    t.datetime "market_data_timestamp"
+    t.string "status", default: "completed", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["arbitrage_opportunity_id"], name: "index_arbitrage_simulations_on_arbitrage_opportunity_id"
+    t.index ["created_at"], name: "index_arbitrage_simulations_on_created_at"
+    t.index ["status"], name: "index_arbitrage_simulations_on_status"
   end
 
   create_table "current_order_books", force: :cascade do |t|
@@ -260,6 +277,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_210000) do
   end
 
   add_foreign_key "arbitrage_opportunities", "exchanges"
+  add_foreign_key "arbitrage_simulations", "arbitrage_opportunities"
   add_foreign_key "current_order_books", "markets"
   add_foreign_key "market_snapshots", "markets"
   add_foreign_key "markets", "exchanges"

@@ -1,0 +1,80 @@
+<div class="page-header">
+  <h1>Simulation &middot; <%= @simulation.route_label %></h1>
+  <p class="muted">
+    <%= @simulation.status %> &middot;
+    ran <%= time_ago_in_words(@simulation.created_at) %> ago &middot;
+    market data from <%= @simulation.market_data_timestamp ? @simulation.market_data_timestamp.iso8601 : "&mdash;" %>
+  </p>
+</div>
+
+<div class="summary-grid">
+  <div class="summary-card">
+    <span class="muted">Initial capital</span>
+    <strong><%= format_amount(@simulation.initial_amount, @simulation.initial_currency) %></strong>
+  </div>
+  <div class="summary-card">
+    <span class="muted">Final amount</span>
+    <strong><%= format_amount(@simulation.final_amount, final_currency_of_simulation) %></strong>
+  </div>
+  <div class="summary-card">
+    <span class="muted">Net profit</span>
+    <strong class="<%= roi_class(@simulation.net_profit) %>"><%= format_amount(@simulation.net_profit, @simulation.initial_currency) %></strong>
+  </div>
+  <div class="summary-card">
+    <span class="muted">Net ROI</span>
+    <strong class="<%= roi_class(@simulation.net_roi) %>"><%= format_roi(@simulation.net_roi) %></strong>
+  </div>
+  <div class="summary-card">
+    <span class="muted">Fee override</span>
+    <strong><%= @assumptions["fee_override"].present? ? "#{@assumptions['fee_override']}%" : "market taker fees" %></strong>
+  </div>
+</div>
+
+<% if @legs.any? %>
+  <h2>Execution legs</h2>
+  <table class="market-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Market</th>
+        <th>Side</th>
+        <th>Conversion</th>
+        <th class="num">Amount in</th>
+        <th class="num">Amount out</th>
+        <th class="num">Effective price</th>
+        <th class="num">Fee</th>
+        <th class="num">Slippage</th>
+        <th class="num">Levels</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @legs.each_with_index do |leg, index| %>
+        <tr>
+          <td><%= index + 1 %></td>
+          <td><%= leg["market_id"] %></td>
+          <td><%= leg["side"] %></td>
+          <td><%= leg["from_currency"] %> &rarr; <%= leg["to_currency"] %></td>
+          <td class="num"><%= leg["input_amount"] %></td>
+          <td class="num"><%= leg["output_amount"] %></td>
+          <td class="num"><%= leg["effective_price"] %></td>
+          <td class="num"><%= leg["fee_amount"] %></td>
+          <td class="num"><%= leg["slippage"] %></td>
+          <td class="num"><%= leg["levels_consumed"] %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
+<% if @assumptions["books"].present? %>
+  <h2>Market data used</h2>
+  <table class="market-table">
+    <tbody>
+      <% @assumptions["books"].each do |market_id, captured_at| %>
+        <tr><td><%= market_id %></td><td><%= captured_at %></td></tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
+<%= link_to "&larr; Back to simulations".html_safe, simulations_path %>

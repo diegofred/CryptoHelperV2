@@ -42,5 +42,5 @@ Tracked in `docs/slices.md` (scope, acceptance criteria, completion status per s
 3. Arbitrage engine (pure domain, no I/O): GraphBuilder, CycleFinder (2–3 legs), OrderBookSimulator, ProfitabilityCalculator. **Done.**
 4. Detection pipeline + opportunity history: detector job polling DB, fingerprint dedup, expiration, opportunities UI. **Done.**
 5. WebSocket consumer: separate market_data process, book-sync/book-changed handling, REST recovery, market allowlist. **Done.**
-6. Simulations: create/runner/report + `ArbitrageSimulation` + capital-scenario UI.
+6. Simulations: create/runner/report + `ArbitrageSimulation` + capital-scenario UI. **Done.**
 7. Dashboard: overview metrics, historical profitability chart, settings.

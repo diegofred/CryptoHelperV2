@@ -1,0 +1,35 @@
+<div class="page-header">
+  <h1>Trading Simulations</h1>
+  <p class="muted">Re-run an opportunity's route against the freshest order books with your own capital.</p>
+</div>
+
+<%= form_with model: @simulation, url: simulations_path, local: true do |form| %>
+  <% if alert %>
+    <p class="negative"><%= alert %></p>
+  <% end %>
+
+  <div class="field">
+    <%= form.label :arbitrage_opportunity_id, "Opportunity" %>
+    <%= form.select :arbitrage_opportunity_id,
+          @opportunities.map { |o| ["#{o.strategy} · #{o.route_label}", o.id] },
+          selected: @selected&.id,
+          prompt: "Select an opportunity" %>
+  </div>
+
+  <div class="field">
+    <%= form.label :initial_amount, "Initial capital" %>
+    <%= form.text_field :initial_amount, value: @simulation.initial_amount.to_s("F") %>
+    <span class="muted">in the opportunity's starting currency</span>
+  </div>
+
+  <div class="field">
+    <%= label_tag :fee_override, "Fee override (% per leg, optional)" %>
+    <%= text_field_tag :fee_override, nil, placeholder: "uses market taker fees when empty" %>
+  </div>
+
+  <%= form.submit "Run simulation" %>
+<% end %>
+
+<% if @opportunities.empty? %>
+  <p class="muted">No active opportunities to simulate yet.</p>
+<% end %>

@@ -150,7 +150,7 @@ Source of truth for scope: `poc.md`. Working conventions: `AGENTS.md`.
 
 ---
 
-## Slice 6 — Simulations ⬜
+## Slice 6 — Simulations ✅
 
 **Goal:** replay opportunities with configurable capital.
 
@@ -160,7 +160,15 @@ Source of truth for scope: `poc.md`. Working conventions: `AGENTS.md`.
 - UI: select opportunity, capital scenarios (`DEFAULT_SIMULATION_CURRENCY`/`CAPITAL`), fee/slippage assumptions
 - Simulation history
 
-**Done when:** a simulation with the opportunity's original inputs reproduces its math; history queryable.
+**Done when:** a simulation with the opportunity's original inputs reproduces its math; history queryable. ✅ (verified live: triangular opportunity simulated against fresh WS books; UI form/report/history render)
+
+**Design decisions**
+- A simulation re-evaluates the opportunity's route against the **freshest** books at simulation time (WS current state preferred); `market_data_timestamp` = oldest book `captured_at` used.
+- Route reconstruction: cycle legs (market/side) for triangular/spread; open path + indirect market ids for cross-market, with side derived from each market's base/quote orientation.
+- Optional fee override (% per leg) in the form; otherwise market taker fees apply. Assumptions (fees, book timestamps) stored in `execution_details` JSONB.
+- Cross-market simulations report the final amount in the destination currency; `net_profit`/`net_roi` stay nil (open path has no closed-loop profit).
+- Statuses: `completed` / `failed` (with `invalid_reason` in details, e.g. `missing_market_data`).
+- "Simulate this opportunity" deep-link from the detail page preselects it and defaults capital to the detection amount.
 
 ---
 

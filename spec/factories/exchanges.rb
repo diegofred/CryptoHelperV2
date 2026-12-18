@@ -59,4 +59,16 @@ FactoryBot.define do
     detected_at { Time.current }
     last_seen_at { Time.current }
   end
+
+  factory :arbitrage_simulation do
+    association :arbitrage_opportunity, factory: :arbitrage_opportunity
+    initial_currency { "BTC" }
+    initial_amount { BigDecimal("1") }
+    final_amount { BigDecimal("1.02") }
+    net_profit { BigDecimal("0.02") }
+    net_roi { BigDecimal("2.0") }
+    execution_details { { "legs" => [], "assumptions" => {} } }
+    market_data_timestamp { Time.current }
+    status { "completed" }
+  end
 end
