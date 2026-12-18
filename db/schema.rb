@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_210000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -40,6 +40,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_200000) do
     t.index ["fingerprint"], name: "index_arbitrage_opportunities_on_fingerprint"
     t.index ["last_seen_at"], name: "index_arbitrage_opportunities_on_last_seen_at"
     t.index ["status"], name: "index_arbitrage_opportunities_on_status"
+  end
+
+  create_table "current_order_books", force: :cascade do |t|
+    t.bigint "market_id", null: false
+    t.jsonb "bids", null: false
+    t.jsonb "asks", null: false
+    t.datetime "captured_at", null: false
+    t.boolean "synchronized", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["captured_at"], name: "index_current_order_books_on_captured_at"
+    t.index ["market_id"], name: "index_current_order_books_on_market_id", unique: true
   end
 
   create_table "exchanges", force: :cascade do |t|
@@ -248,6 +260,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_200000) do
   end
 
   add_foreign_key "arbitrage_opportunities", "exchanges"
+  add_foreign_key "current_order_books", "markets"
   add_foreign_key "market_snapshots", "markets"
   add_foreign_key "markets", "exchanges"
   add_foreign_key "order_book_snapshots", "markets"

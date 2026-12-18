@@ -1,9 +1,5 @@
 module Exchanges
   module Buda
-    class ApiError < StandardError; end
-
-    class NotFoundError < ApiError; end
-
     # Thin HTTP wrapper over the public Buda v2 REST API.
     # Public endpoints need no credentials; BUDA_API_KEY/SECRET stay unused.
     class Client

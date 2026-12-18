@@ -125,7 +125,7 @@ Source of truth for scope: `poc.md`. Working conventions: `AGENTS.md`.
 
 ---
 
-## Slice 5 — WebSocket consumer (market_data process) ⬜
+## Slice 5 — WebSocket consumer (market_data process) ✅
 
 **Goal:** real-time order books in a dedicated long-lived process.
 
@@ -138,7 +138,15 @@ Source of truth for scope: `poc.md`. Working conventions: `AGENTS.md`.
 
 **Out of scope:** private channels, trades channel.
 
-**Done when:** kill/restart recovery test passes; detection consumes fresh in-memory-synced state; no analysis on unsynchronized books.
+**Done when:** kill/restart recovery test passes; detection consumes fresh in-memory-synced state; no analysis on unsynchronized books. ✅ (verified live: 20 markets streamed, seeded from REST, killed + restarted with full recovery; 131 specs green)
+
+**Design decisions**
+- New `CurrentOrderBook` table (one row per market, upserted every 2s) holds the WS-managed current state; historical `OrderBookSnapshot` rows append at `MARKET_SNAPSHOT_INTERVAL`.
+- Detection reads `CurrentOrderBook.latest_per_market`, which picks whichever source (WS current state vs REST snapshot) has the newer `captured_at` — automatic failover when the market_data process dies.
+- REST seed on connect (after 1s) marks books synchronized immediately; deltas older than the seed are discarded via event `ts`. Full `book-sync` snapshots (every 5 min) also re-sync.
+- `book-changed` deltas adjust `{price => amount}` maps (negative change removes the level); out-of-order deltas dropped; books marked unsynchronized on disconnect and never served for analysis.
+- Reconnect with exponential backoff (2s → 30s cap); run with `bin/market_data` alongside web server and `bin/jobs`.
+- `websocket-client-simple` gem; its event blocks are instance_exec'd on its own client, so handlers are captured bound methods.
 
 ---
 

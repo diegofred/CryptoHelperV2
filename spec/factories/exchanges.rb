@@ -33,6 +33,14 @@ FactoryBot.define do
     synchronized { true }
   end
 
+  factory :current_order_book, class: "CurrentOrderBook" do
+    market
+    bids { [ [ "821580.0", "0.25667389" ] ] }
+    asks { [ [ "836677.14", "0.447349" ] ] }
+    captured_at { Time.current }
+    synchronized { true }
+  end
+
   factory :arbitrage_opportunity do
     association :exchange, factory: :exchange
     strategy { "triangular" }

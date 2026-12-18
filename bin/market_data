@@ -1,0 +1,9 @@
+#!/usr/bin/env ruby
+# Long-lived market data process: streams Buda order books over WebSocket,
+# keeps in-memory state, and persists current + historical snapshots.
+# Run alongside the web server and bin/jobs.
+ENV["RAILS_ENV"] ||= "development"
+require_relative "../config/environment"
+
+Rails.application.eager_load!
+MarketData::StreamProcess.new.run

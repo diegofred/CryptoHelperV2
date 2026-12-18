@@ -15,8 +15,10 @@ class DetectArbitrageOpportunitiesJob < ApplicationJob
 
   private
 
+  # Prefers the WebSocket-managed current state; falls back to the latest
+  # REST snapshot per market when the market_data process is not running.
   def latest_books
-    OrderBookSnapshot.latest_per_market.synchronized.filter_map do |snapshot|
+    CurrentOrderBook.latest_per_market.filter_map do |snapshot|
       market = snapshot.market
       next unless market.active?
 
@@ -29,7 +31,11 @@ class DetectArbitrageOpportunitiesJob < ApplicationJob
         bids: snapshot.bids_levels,
         asks: snapshot.asks_levels
       )
-      Arbitrage::StampedBook.new(book: book, captured_at: snapshot.captured_at, synchronized?: true)
+      Arbitrage::StampedBook.new(
+        book: book,
+        captured_at: snapshot.captured_at,
+        synchronized?: snapshot.synchronized?
+      )
     end
   end
 end
