@@ -1,10 +1,53 @@
-/*
- * This is a manifest file that'll be compiled into application.css.
- *
- * With Propshaft, assets are served efficiently without preprocessing steps. You can still include
- * application-wide styles in this file, but keep in mind that CSS precedence will follow the standard
- * cascading order, meaning styles declared later in the document or manifest will override earlier ones,
- * depending on specificity.
- *
- * Consider organizing styles into separate files for maintainability.
- */
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  margin: 0;
+  background: #0f1115;
+  color: #e2e6ee;
+}
+
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.page-header h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.5rem;
+}
+
+.muted {
+  color: #8b93a3;
+}
+
+.market-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.market-table th,
+.market-table td {
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid #232833;
+  text-align: left;
+}
+
+.market-table th {
+  color: #8b93a3;
+  font-weight: 500;
+  border-bottom: 2px solid #232833;
+}
+
+.market-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.freshness {
+  font-variant-numeric: tabular-nums;
+}
+
+.freshness.fresh { color: #4ade80; }
+.freshness.aging { color: #facc15; }
+.freshness.stale { color: #f87171; }

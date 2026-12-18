@@ -43,6 +43,8 @@ module Exchanges
       end
 
       def decimal(value)
+        return if value.nil? || value.to_s.strip.empty?
+
         BigDecimal(value.to_s)
       end
     end

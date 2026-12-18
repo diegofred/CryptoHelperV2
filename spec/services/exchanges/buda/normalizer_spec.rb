@@ -74,3 +74,26 @@ RSpec.describe Exchanges::Buda::Normalizer do
     end
   end
 end
+
+RSpec.describe Exchanges::Buda::Normalizer do
+  describe "#normalize_ticker with blank values" do
+    subject(:normalizer) { described_class.new }
+
+    it "maps empty amounts to nil (markets without trades)" do
+      raw = {
+        "market_id" => "SOME-CLP",
+        "last_price" => [ "", "CLP" ],
+        "max_bid" => [ "", "CLP" ],
+        "min_ask" => [ "", "CLP" ],
+        "volume" => [ "", "CLP" ]
+      }
+
+      data = normalizer.normalize_ticker(raw)
+
+      expect(data.last_price).to be_nil
+      expect(data.best_bid).to be_nil
+      expect(data.best_ask).to be_nil
+      expect(data.volume).to be_nil
+    end
+  end
+end

@@ -1,0 +1,40 @@
+<div class="page-header">
+  <h1>Markets</h1>
+  <p class="muted"><%= @markets.size %> active markets &middot; data collected over REST</p>
+</div>
+
+<table class="market-table">
+  <thead>
+    <tr>
+      <th>Market</th>
+      <th>Base</th>
+      <th>Quote</th>
+      <th class="num">Best bid</th>
+      <th class="num">Best ask</th>
+      <th class="num">Spread</th>
+      <th class="num">Spread %</th>
+      <th class="num">Volume</th>
+      <th>Freshness</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @markets.each do |market| %>
+      <% snapshot = @snapshots[market.market_id] %>
+      <tr>
+        <td><%= market.market_id %></td>
+        <td><%= market.base_currency %></td>
+        <td><%= market.quote_currency %></td>
+        <% if snapshot %>
+          <td class="num"><%= format_price(snapshot.best_bid) %></td>
+          <td class="num"><%= format_price(snapshot.best_ask) %></td>
+          <td class="num"><%= format_price(snapshot.spread) %></td>
+          <td class="num"><%= snapshot.spread_percentage ? format("%.4f%%", snapshot.spread_percentage) : "&mdash;" %></td>
+          <td class="num"><%= format_price(snapshot.volume) %></td>
+          <td class="<%= freshness_class(snapshot.captured_at) %>"><%= freshness_label(snapshot.captured_at) %></td>
+        <% else %>
+          <td class="num muted" colspan="5">no data collected yet</td>
+        <% end %>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

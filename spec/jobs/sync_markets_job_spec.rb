@@ -46,7 +46,7 @@ RSpec.describe SyncMarketsJob do
   end
 
   it "deactivates markets no longer offered by the exchange" do
-    exchange = create(:exchange)
+    exchange = create(:exchange, slug: "buda", name: "Buda.com")
     create(:market, exchange: exchange, market_id: "XPM-CLP", base_currency: "XPM", quote_currency: "CLP")
 
     job.perform(adapter: adapter)

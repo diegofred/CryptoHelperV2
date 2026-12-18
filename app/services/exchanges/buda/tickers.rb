@@ -8,7 +8,7 @@ module Exchanges
       end
 
       def fetch_tickers
-        payload = @client.get("markets/tickers")
+        payload = @client.get("tickers")
         payload.fetch("tickers").map { |raw| @normalizer.normalize_ticker(raw) }
       end
 

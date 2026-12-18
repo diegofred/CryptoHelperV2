@@ -53,7 +53,7 @@ Source of truth for scope: `poc.md`. Working conventions: `AGENTS.md`.
 
 ---
 
-## Slice 2 — Market data via REST (fallback mode) ⬜
+## Slice 2 — Market data via REST (fallback mode) ✅
 
 **Goal:** end-to-end market data flow without WebSocket.
 
@@ -66,7 +66,12 @@ Source of truth for scope: `poc.md`. Working conventions: `AGENTS.md`.
 
 **Out of scope:** WebSocket live updates, arbitrage detection.
 
-**Done when:** REST polling keeps fresh snapshots for all active markets; Markets page shows live bid/ask/spread/freshness.
+**Done when:** REST polling keeps fresh snapshots for all active markets; Markets page shows live bid/ask/spread/freshness. ✅ (verified live: 20 markets collected per cycle, full-depth books persisted, page renders bid/ask/spread/age)
+
+**Notes / deviations**
+- Buda's all-tickers endpoint (`GET /tickers`) only returns `last_price`, so ticker collection uses one throttled request per market (`fetch_ticker`), same as order books. `fetch_tickers` remains available on the adapter.
+- Snapshots are persisted inline by the collector instead of a separate `PersistMarketSnapshotJob` — simpler and equally idempotent; revisit if persistence grows heavier.
+- Recurring schedules live in `config/recurring.yml` (30s collect cycles in dev and prod; retention prune daily). UI freshness display uses display thresholds (fresh/aging/stale at 30s/120s); the 3s `MARKET_DATA_MAX_AGE_SECONDS` gate applies to opportunity detection in Slice 4.
 
 ---
 

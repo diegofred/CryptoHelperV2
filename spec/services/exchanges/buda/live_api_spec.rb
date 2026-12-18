@@ -18,6 +18,15 @@ RSpec.describe "Buda REST client against the live API", :live_api do
     end
   end
 
+  describe "#fetch_tickers" do
+    it "returns tickers for all markets" do
+      tickers = adapter.fetch_tickers
+
+      expect(tickers).not_to be_empty
+      expect(tickers.first).to be_a(Exchanges::TickerData)
+    end
+  end
+
   describe "#fetch_ticker" do
     it "returns a ticker for a known market" do
       ticker = adapter.fetch_ticker("BTC-CLP")
