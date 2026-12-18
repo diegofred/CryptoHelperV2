@@ -25,10 +25,12 @@
 
   <body>
     <nav class="top-nav">
-      <%= link_to "Markets", root_path %>
+      <%= link_to "Overview", root_path %>
+      <%= link_to "Markets", markets_path %>
       <%= link_to "Opportunities", opportunities_path %>
       <%= link_to "History", opportunities_path(history: true) %>
       <%= link_to "Simulations", simulations_path %>
+      <%= link_to "Settings", settings_path %>
     </nav>
     <main>
       <%= yield %>

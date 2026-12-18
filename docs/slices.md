@@ -172,7 +172,7 @@ Source of truth for scope: `poc.md`. Working conventions: `AGENTS.md`.
 
 ---
 
-## Slice 7 — Dashboard + polish ⬜
+## Slice 7 — Dashboard + polish ✅
 
 **Goal:** overview and Definition of Done.
 
@@ -181,4 +181,28 @@ Source of truth for scope: `poc.md`. Working conventions: `AGENTS.md`.
 - Historical profitability chart; settings page
 - Housekeeping: retention job, log review, rubocop/brakeman clean
 
-**Done when:** every item of poc.md §15 (Definition of Done, items 1–13) verified end-to-end.
+**Done when:** every item of poc.md §15 (Definition of Done, items 1–13) verified end-to-end. ✅
+
+**Delivered**
+- Overview (`/`): markets monitored, active opportunities, best net ROI + potential profit, market data connection status (live / REST fallback / disconnected), latest update, recent opportunities, dependency-free SVG historical profitability chart.
+- Settings (`/settings`): read-only operational configuration + system status (queue, books, records).
+- Housekeeping: snapshot retention job (daily), finished-queue cleanup, rubocop + brakeman clean.
+- Ruby upgraded 3.4.3 → 3.4.13 (brakeman flagged critical RCE CVE-2026-132825).
+
+**Definition of Done walkthrough (poc.md §15, verified live 2026-12-18)**
+
+| # | Requirement | Status |
+|---|---|---|
+| 1 | Synchronizes all available Buda markets | ✅ 26 markets |
+| 2 | Retrieves and maintains current order books | ✅ 20 books via WebSocket, freshest 6s old |
+| 3 | Recovers correctly after WebSocket disconnections | ✅ kill/restart test + full process restart on Ruby upgrade |
+| 4 | Identifies valid two- and three-leg conversion cycles | ✅ 40 cycles (20 three-leg) |
+| 5 | Identifies triangular arbitrage opportunities | ✅ 20 triangular candidates per run |
+| 6 | Evaluates alternative cross-market conversion routes | ✅ 60 cross-market comparisons |
+| 7 | Calculates net profitability after fees | ✅ fees compounded to starting currency |
+| 8 | Accounts for order book depth | ✅ level-by-level consumption + bottleneck capital |
+| 9 | Rejects stale or unsynchronized market data | ✅ freshness gate in detection |
+| 10 | Allows simulations with configurable capital | ✅ form + fee override |
+| 11 | Persists opportunity history | ✅ 200 records (100 active + 100 expired) |
+| 12 | Displays the results in a Rails dashboard | ✅ overview, markets, opportunities, simulations, settings |
+| 13 | Never submits real trading orders | ✅ no order code exists; brakeman clean |

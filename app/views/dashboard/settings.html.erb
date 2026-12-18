@@ -1,0 +1,31 @@
+<div class="page-header">
+  <h1>Settings</h1>
+  <p class="muted">Environment-driven configuration (read-only; set via .env / environment variables).</p>
+</div>
+
+<h2>Operational settings</h2>
+<table class="market-table">
+  <tbody>
+    <% @settings.each do |name, value| %>
+      <tr><td><%= name %></td><td><%= value %></td></tr>
+    <% end %>
+  </tbody>
+</table>
+
+<h2>System status</h2>
+<table class="market-table">
+  <tbody>
+    <tr><td>Pending queue jobs</td><td><%= @queue_stats[:pending_jobs] %></td></tr>
+    <tr><td>Failed jobs</td><td><%= @queue_stats[:failed_jobs] %></td></tr>
+    <tr><td>Active queue processes</td><td><%= @queue_stats[:active_processes] %></td></tr>
+    <tr><td>Markets monitored</td><td><%= Market.active.count %></td></tr>
+    <tr><td>Current order books (WebSocket)</td><td><%= CurrentOrderBook.where(synchronized: true).count %></td></tr>
+    <tr><td>Opportunities in history</td><td><%= ArbitrageOpportunity.count %></td></tr>
+    <tr><td>Simulations run</td><td><%= ArbitrageSimulation.count %></td></tr>
+  </tbody>
+</table>
+
+<p class="muted">
+  Security: API credentials are optional, encrypted at rest, never logged, and never exposed to the
+  frontend. This PoC never submits trading orders or withdrawals.
+</p>

@@ -43,4 +43,6 @@ Tracked in `docs/slices.md` (scope, acceptance criteria, completion status per s
 4. Detection pipeline + opportunity history: detector job polling DB, fingerprint dedup, expiration, opportunities UI. **Done.**
 5. WebSocket consumer: separate market_data process, book-sync/book-changed handling, REST recovery, market allowlist. **Done.**
 6. Simulations: create/runner/report + `ArbitrageSimulation` + capital-scenario UI. **Done.**
-7. Dashboard: overview metrics, historical profitability chart, settings.
+7. Dashboard: overview metrics, historical profitability chart, settings. **Done.**
+
+All slices complete — PoC Definition of Done (poc.md §15) verified; see docs/slices.md for the walkthrough.
