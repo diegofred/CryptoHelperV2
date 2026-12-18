@@ -53,19 +53,27 @@ rules:
     - Write tests before implementation (TDD approach).
     - Ensure all spec scenarios have corresponding test coverage.
     - Use deterministic fixtures for all financial math; build decimals from strings.
-    - Keep outbound HTTP mocked with WebMock; never hit the real Buda API unless the spec
-      is tagged `live_api: true`.
+    - "Keep outbound HTTP mocked with WebMock; never hit the real Buda API unless the spec
+       is tagged `live_api: true`."
     - Keep the no-floats lint spec (spec/lint/no_floats_spec.rb) green for all new code.
 
 operations:
   apply:
     guidance:
-      - Run focused tests before the full suite: `bundle exec rspec spec/path/to/spec`
-      - Run full test suite: `bundle exec rspec`
-      - Run security analysis: `bundle exec brakeman`
-      - Run code quality checks: `bundle exec rubocop`
+      - "Run focused tests before the full suite: `bundle exec rspec spec/path/to/spec`"
+      - "Run full test suite: `bundle exec rspec`"
+      - "Run security analysis: `bundle exec brakeman`"
+      - "Run code quality checks: `bundle exec rubocop`"
       - Do not run `bin/rails server`, `bin/jobs`, or `bin/market_data` during the apply phase
       - Prefer small, focused diffs; keep each implementation change under ~30 lines when possible
+  verify:
+    guidance:
+      - "After the last task of a change that touches the web UI, run the
+        `openspec-evidence-evaluator` skill (Playwright domain-expert validation of
+        every screen) and leave its report in `openspec/changes/<change>/evidence/`.
+        Resolve Blocker/Major findings before archiving."
   archive:
     guidance:
       - Summarize the archive outcome before finishing, noting any spec deltas applied.
+      - "If the change has an `evidence/` folder, reference the evidence-report verdict
+        (PASS / PASS WITH NOTES / FAIL) in the archive summary; do not archive on FAIL."

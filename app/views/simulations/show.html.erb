@@ -1,142 +1,152 @@
 <div class="page-header">
   <h1>Simulation &middot; <%= @simulation.route_label %></h1>
-  <p class="muted">
-    <%= @simulation.status %> &middot;
+  <p class="muted text-sm">
+    <span class="<%= status_class(@simulation.status) %>"><%= @simulation.status %></span> &middot;
     ran <%= time_ago_in_words(@simulation.created_at) %> ago &middot;
     market data from <%= @simulation.market_data_timestamp ? @simulation.market_data_timestamp.iso8601 : "&mdash;" %>
   </p>
 </div>
 
 <div class="summary-grid">
-  <div class="summary-card">
-    <span class="muted">Initial capital</span>
-    <strong><%= format_amount(@simulation.initial_amount, @simulation.initial_currency) %></strong>
+  <div class="card summary-card">
+    <span class="muted text-xs">Initial capital</span>
+    <strong class="tabular-nums"><%= format_amount(@simulation.initial_amount, @simulation.initial_currency) %></strong>
   </div>
-  <div class="summary-card">
-    <span class="muted">Final amount</span>
-    <strong><%= format_amount(@simulation.final_amount, final_currency_of_simulation) %></strong>
+  <div class="card summary-card">
+    <span class="muted text-xs">Final amount</span>
+    <strong class="tabular-nums"><%= format_amount(@simulation.final_amount, final_currency_of_simulation) %></strong>
   </div>
-  <div class="summary-card">
-    <span class="muted">Net profit</span>
-    <strong class="<%= roi_class(@simulation.net_profit) %>"><%= format_amount(@simulation.net_profit, @simulation.initial_currency) %></strong>
+  <div class="card summary-card">
+    <span class="muted text-xs">Net profit</span>
+    <strong class="tabular-nums <%= roi_class(@simulation.net_profit) %>"><%= format_amount(@simulation.net_profit, @simulation.initial_currency) %></strong>
   </div>
-  <div class="summary-card">
-    <span class="muted">Net ROI</span>
-    <strong class="<%= roi_class(@simulation.net_roi) %>"><%= format_roi(@simulation.net_roi) %></strong>
+  <div class="card summary-card">
+    <span class="muted text-xs">Net ROI</span>
+    <strong class="tabular-nums <%= roi_class(@simulation.net_roi) %>"><%= format_roi(@simulation.net_roi) %></strong>
   </div>
-  <div class="summary-card">
-    <span class="muted">Fee override</span>
+  <div class="card summary-card">
+    <span class="muted text-xs">Fee override</span>
     <strong><%= @assumptions["fee_override"].present? ? "#{@assumptions['fee_override']}%" : "market taker fees" %></strong>
   </div>
 </div>
 
 <% if @legs.any? %>
   <h2>Execution legs</h2>
-  <table class="market-table">
-    <thead>
-      <tr>
-        <th>#</th>
-        <th>Market</th>
-        <th>Side</th>
-        <th>Conversion</th>
-        <th class="num">Amount in</th>
-        <th class="num">Amount out</th>
-        <th class="num">Effective price</th>
-        <th class="num">Fee</th>
-        <th class="num">Slippage</th>
-        <th class="num">Levels</th>
-      </tr>
-    </thead>
-    <tbody>
-      <% @legs.each_with_index do |leg, index| %>
+  <div class="data-table-container">
+    <table class="data-table">
+      <thead>
         <tr>
-          <td><%= index + 1 %></td>
-          <td><%= leg["market_id"] %></td>
-          <td><%= leg["side"] %></td>
-          <td><%= leg["from_currency"] %> &rarr; <%= leg["to_currency"] %></td>
-          <td class="num"><%= leg["input_amount"] %></td>
-          <td class="num"><%= leg["output_amount"] %></td>
-          <td class="num"><%= leg["effective_price"] %></td>
-          <td class="num"><%= leg["fee_amount"] %></td>
-          <td class="num"><%= leg["slippage"] %></td>
-          <td class="num"><%= leg["levels_consumed"] %></td>
+          <th>#</th>
+          <th>Market</th>
+          <th>Side</th>
+          <th>Conversion</th>
+          <th class="num">Amount in</th>
+          <th class="num">Amount out</th>
+          <th class="num">Effective price</th>
+          <th class="num">Fee</th>
+          <th class="num">Slippage</th>
+          <th class="num">Levels</th>
         </tr>
-      <% end %>
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        <% @legs.each_with_index do |leg, index| %>
+          <tr>
+            <td><%= index + 1 %></td>
+            <td><%= leg["market_id"] %></td>
+            <td><%= leg["side"] %></td>
+            <td><%= leg["from_currency"] %> &rarr; <%= leg["to_currency"] %></td>
+            <td class="num"><%= leg["input_amount"] %></td>
+            <td class="num"><%= leg["output_amount"] %></td>
+            <td class="num"><%= leg["effective_price"] %></td>
+            <td class="num"><%= leg["fee_amount"] %></td>
+            <td class="num"><%= leg["slippage"] %></td>
+            <td class="num"><%= leg["levels_consumed"] %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
 <% end %>
 
 <% if @assumptions["books"].present? %>
   <h2>Market data used</h2>
-  <table class="market-table">
-    <tbody>
-      <% @assumptions["books"].each do |market_id, captured_at| %>
-        <tr><td><%= market_id %></td><td><%= captured_at %></td></tr>
-      <% end %>
-    </tbody>
-  </table>
+  <div class="data-table-container">
+    <table class="data-table">
+      <tbody>
+        <% @assumptions["books"].each do |market_id, captured_at| %>
+          <tr><td><%= market_id %></td><td class="num"><%= captured_at %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
 <% end %>
 
 <% if @simulation.arbitrage_opportunity.strategy != "cross_market" %>
   <h2>Opportunity estimate vs. simulation</h2>
-  <table class="market-table">
-    <thead>
-      <tr>
-        <th></th>
-        <th class="num">Final amount</th>
-        <th class="num">Net profit</th>
-        <th class="num">Net ROI</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>Detection estimate</td>
-        <td class="num"><%= format_amount(@simulation.arbitrage_opportunity.final_amount, @simulation.initial_currency) %></td>
-        <td class="num"><%= format_amount(@simulation.arbitrage_opportunity.net_profit, @simulation.initial_currency) %></td>
-        <td class="num"><%= format_roi(@simulation.arbitrage_opportunity.net_roi) %></td>
-      </tr>
-      <tr>
-        <td>This simulation</td>
-        <td class="num"><%= format_amount(@simulation.final_amount, final_currency_of_simulation) %></td>
-        <td class="num <%= roi_class(@simulation.net_profit) %>"><%= format_amount(@simulation.net_profit, @simulation.initial_currency) %></td>
-        <td class="num <%= roi_class(@simulation.net_roi) %>"><%= format_roi(@simulation.net_roi) %></td>
-      </tr>
-    </tbody>
-  </table>
+  <div class="data-table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th></th>
+          <th class="num">Final amount</th>
+          <th class="num">Net profit</th>
+          <th class="num">Net ROI</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Detection estimate</td>
+          <td class="num"><%= format_amount(@simulation.arbitrage_opportunity.final_amount, @simulation.initial_currency) %></td>
+          <td class="num"><%= format_amount(@simulation.arbitrage_opportunity.net_profit, @simulation.initial_currency) %></td>
+          <td class="num"><%= format_roi(@simulation.arbitrage_opportunity.net_roi) %></td>
+        </tr>
+        <tr>
+          <td>This simulation</td>
+          <td class="num"><%= format_amount(@simulation.final_amount, final_currency_of_simulation) %></td>
+          <td class="num <%= roi_class(@simulation.net_profit) %>"><%= format_amount(@simulation.net_profit, @simulation.initial_currency) %></td>
+          <td class="num <%= roi_class(@simulation.net_roi) %>"><%= format_roi(@simulation.net_roi) %></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 <% end %>
 
 <% validation = @simulation.execution_details["quotation_validation"] %>
 <% if validation.present? && validation.any? { |entry| entry["buda_output"].present? } %>
   <h2>Simulator vs. Buda quotation</h2>
-  <p class="muted">Each leg re-quoted by Buda's own pricing engine at simulation time.</p>
-  <table class="market-table">
-    <thead>
-      <tr>
-        <th>Market</th>
-        <th>Side</th>
-        <th class="num">Amount</th>
-        <th class="num">Simulated output</th>
-        <th class="num">Buda quotation</th>
-        <th class="num">Delta</th>
-      </tr>
-    </thead>
-    <tbody>
-      <% validation.each do |entry| %>
-        <% if entry["buda_output"].present? %>
-          <tr>
-            <td><%= entry["market_id"] %></td>
-            <td><%= entry["side"] %></td>
-            <td class="num"><%= entry["amount"] %></td>
-            <td class="num"><%= entry["simulated_output"] %></td>
-            <td class="num"><%= entry["buda_output"] %></td>
-            <td class="num <%= roi_class(BigDecimal(entry["delta_percentage"])) %>"><%= format("%.4f%%", BigDecimal(entry["delta_percentage"])) %></td>
-          </tr>
-        <% else %>
-          <tr><td><%= entry["market_id"] %></td><td colspan="5" class="muted">quotation unavailable: <%= entry["error"] %></td></tr>
+  <p class="muted text-sm">Each leg re-quoted by Buda's own pricing engine at simulation time.</p>
+  <div class="data-table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Market</th>
+          <th>Side</th>
+          <th class="num">Amount</th>
+          <th class="num">Simulated output</th>
+          <th class="num">Buda quotation</th>
+          <th class="num">Delta</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% validation.each do |entry| %>
+          <% if entry["buda_output"].present? %>
+            <tr>
+              <td><%= entry["market_id"] %></td>
+              <td><%= entry["side"] %></td>
+              <td class="num"><%= entry["amount"] %></td>
+              <td class="num"><%= entry["simulated_output"] %></td>
+              <td class="num"><%= entry["buda_output"] %></td>
+              <td class="num <%= roi_class(BigDecimal(entry["delta_percentage"])) %>"><%= format("%.4f%%", BigDecimal(entry["delta_percentage"])) %></td>
+            </tr>
+          <% else %>
+            <tr><td><%= entry["market_id"] %></td><td colspan="5" class="muted">quotation unavailable: <%= entry["error"] %></td></tr>
+          <% end %>
         <% end %>
-      <% end %>
-    </tbody>
-  </table>
+      </tbody>
+    </table>
+  </div>
 <% end %>
 
-<%= link_to "&larr; Back to simulations".html_safe, simulations_path %>
+<div class="mt-4">
+  <%= link_to "&larr; Back to simulations".html_safe, simulations_path, class: "btn" %>
+</div>

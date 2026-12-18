@@ -9,36 +9,41 @@
   </p>
 </div>
 
-<table class="market-table">
-  <thead>
-    <tr>
-      <th>Strategy</th>
-      <th>Route</th>
-      <th class="num">Initial</th>
-      <th class="num">Final</th>
-      <th class="num">Net profit</th>
-      <th class="num">Net ROI</th>
-      <th class="num">Max executable</th>
-      <th>Status</th>
-      <th>Last seen</th>
-    </tr>
-  </thead>
-  <tbody>
-    <% @opportunities.each do |opportunity| %>
-      <tr>
-        <td><%= opportunity.strategy %></td>
-        <td><%= link_to opportunity.route_label, opportunity_path(opportunity) %></td>
-        <td class="num"><%= format_amount(opportunity.initial_amount, opportunity.initial_currency) %></td>
-        <td class="num"><%= format_amount(opportunity.final_amount, final_currency(opportunity)) %></td>
-        <td class="num"><%= format_amount(opportunity.net_profit, opportunity.initial_currency) %></td>
-        <td class="num <%= roi_class(opportunity.net_roi) %>"><%= format_roi(opportunity.net_roi) %></td>
-        <td class="num"><%= format_amount(opportunity.max_executable_amount, opportunity.initial_currency) %></td>
-        <td class="<%= status_class(opportunity.status) %>"><%= opportunity.status %></td>
-        <td><%= time_ago_in_words(opportunity.last_seen_at) %> ago</td>
-      </tr>
-    <% end %>
-    <% if @opportunities.empty? %>
-      <tr><td colspan="9" class="muted">No active opportunities detected yet.</td></tr>
-    <% end %>
-  </tbody>
-</table>
+<% if @opportunities.empty? %>
+  <%= render "shared/empty_state",
+        title: "No #{@history ? 'expired' : 'active'} opportunities yet",
+        description: @history ? "Opportunities that expire move here from the active list." : "Detections from the arbitrage engine will appear here as they are found." %>
+<% else %>
+  <div class="data-table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Route</th>
+          <th>Strategy</th>
+          <th class="num">Initial</th>
+          <th class="num">Final</th>
+          <th class="num">Net profit</th>
+          <th class="num">Net ROI</th>
+          <th class="num">Max executable</th>
+          <th>Status</th>
+          <th>Last seen</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @opportunities.each do |opportunity| %>
+          <tr>
+            <td><%= link_to opportunity.route_label, opportunity_path(opportunity), class: "link" %></td>
+            <td><%= opportunity.strategy %></td>
+            <td class="num"><%= format_amount(opportunity.initial_amount, opportunity.initial_currency) %></td>
+            <td class="num"><%= format_amount(opportunity.final_amount, final_currency(opportunity)) %></td>
+            <td class="num"><%= format_amount(opportunity.net_profit, opportunity.initial_currency) %></td>
+            <td class="num <%= roi_class(opportunity.net_roi) %>"><%= format_roi(opportunity.net_roi) %></td>
+            <td class="num"><%= format_amount(opportunity.max_executable_amount, opportunity.initial_currency) %></td>
+            <td><span class="<%= status_class(opportunity.status) %>"><%= opportunity.status %></span></td>
+            <td class="whitespace-normal"><%= time_ago_in_words(opportunity.last_seen_at) %> ago</td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

@@ -18,22 +18,55 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
-    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%# Tailwind entry (app/assets/tailwind/application.css, built to app/assets/builds) %>
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
-    <nav class="top-nav">
-      <%= link_to "Overview", root_path %>
-      <%= link_to "Markets", markets_path %>
-      <%= link_to "Opportunities", opportunities_path %>
-      <%= link_to "History", opportunities_path(history: true) %>
-      <%= link_to "Simulations", simulations_path %>
-      <%= link_to "Settings", settings_path %>
-    </nav>
-    <main>
-      <%= yield %>
-    </main>
+  <body class="min-h-screen bg-canvas font-sans text-text antialiased">
+    <header class="sticky top-0 z-10 border-b border-line bg-surface min-[641px]:hidden">
+      <div class="flex items-center px-4 pt-2">
+        <span class="text-sm font-semibold tracking-tight">Buda Monitor</span>
+      </div>
+      <nav aria-label="Mobile" class="flex gap-1 overflow-x-auto px-2 pb-2 pt-1">
+        <% sidebar_nav_items.each do |item| %>
+          <%= link_to item[:path],
+                class: class_names(
+                  "whitespace-nowrap rounded-md px-3 py-1.5 text-sm",
+                  item[:active] ? "bg-hover font-medium text-text" : "text-muted hover:bg-hover hover:text-text"
+                ),
+                aria: { current: item[:active] ? "page" : nil } do %>
+            <%= item[:label] %>
+          <% end %>
+        <% end %>
+      </nav>
+    </header>
+    <div class="flex min-h-screen">
+      <aside class="hidden w-56 shrink-0 border-r border-line bg-surface min-[641px]:block">
+        <div class="sticky top-0 flex h-screen flex-col p-3">
+          <div class="px-2 pb-4 pt-2">
+            <span class="block text-sm font-semibold tracking-tight">Buda Monitor</span>
+            <span class="block text-xs text-muted">Arbitrage PoC</span>
+          </div>
+          <nav aria-label="Main" class="flex flex-col gap-0.5">
+            <% sidebar_nav_items.each do |item| %>
+              <%= link_to item[:path],
+                    class: class_names(
+                      "rounded-md px-3 py-1.5 text-sm",
+                      item[:active] ? "bg-hover font-medium text-text" : "text-muted hover:bg-hover hover:text-text"
+                    ),
+                    aria: { current: item[:active] ? "page" : nil } do %>
+                <%= item[:label] %>
+              <% end %>
+            <% end %>
+          </nav>
+        </div>
+      </aside>
+      <main class="min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8">
+        <div class="mx-auto max-w-7xl">
+          <%= yield %>
+        </div>
+      </main>
+    </div>
   </body>
 </html>

@@ -12,11 +12,11 @@ module MarketsHelper
   def freshness_class(captured_at)
     age = Time.current - captured_at
     if age > 120
-      "freshness stale"
+      "badge badge-negative"
     elsif age > 30
-      "freshness aging"
+      "badge badge-warning"
     else
-      "freshness fresh"
+      "badge badge-positive"
     end
   end
 end

@@ -1,38 +1,46 @@
-<div class="page-header">
-  <h1>Simulation History</h1>
-  <p class="muted"><%= link_to "New simulation", new_simulation_path %></p>
+<div class="page-header flex items-center justify-between">
+  <div>
+    <h1>Simulation History</h1>
+    <p class="muted text-sm">Re-runs of detected routes against recorded order books.</p>
+  </div>
+  <%= link_to "New simulation", new_simulation_path, class: "btn btn-primary" %>
 </div>
 
-<table class="market-table">
-  <thead>
-    <tr>
-      <th>Route</th>
-      <th>Strategy</th>
-      <th class="num">Capital</th>
-      <th class="num">Final</th>
-      <th class="num">Net profit</th>
-      <th class="num">Net ROI</th>
-      <th>Status</th>
-      <th>Market data</th>
-      <th>Created</th>
-    </tr>
-  </thead>
-  <tbody>
-    <% @simulations.each do |simulation| %>
-      <tr>
-        <td><%= link_to simulation.route_label, simulation_path(simulation) %></td>
-        <td><%= simulation.arbitrage_opportunity.strategy %></td>
-        <td class="num"><%= format_amount(simulation.initial_amount, simulation.initial_currency) %></td>
-        <td class="num"><%= simulation.final_amount&.to_s("F") || "&mdash;" %></td>
-        <td class="num <%= roi_class(simulation.net_profit) %>"><%= format_amount(simulation.net_profit, simulation.initial_currency) %></td>
-        <td class="num <%= roi_class(simulation.net_roi) %>"><%= format_roi(simulation.net_roi) %></td>
-        <td class="<%= status_class(simulation.status) %>"><%= simulation.status %></td>
-        <td><%= simulation.market_data_timestamp&.iso8601 || "&mdash;" %></td>
-        <td><%= time_ago_in_words(simulation.created_at) %> ago</td>
-      </tr>
-    <% end %>
-    <% if @simulations.empty? %>
-      <tr><td colspan="9" class="muted">No simulations yet.</td></tr>
-    <% end %>
-  </tbody>
-</table>
+<% if @simulations.empty? %>
+  <%= render "shared/empty_state",
+        title: "No simulations yet",
+        description: "Run one from an opportunity's page or the New simulation form." %>
+<% else %>
+  <div class="data-table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Route</th>
+          <th>Strategy</th>
+          <th class="num">Capital</th>
+          <th class="num">Final</th>
+          <th class="num">Net profit</th>
+          <th class="num">Net ROI</th>
+          <th>Status</th>
+          <th>Market data</th>
+          <th>Created</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @simulations.each do |simulation| %>
+          <tr>
+            <td><%= link_to simulation.route_label, simulation_path(simulation), class: "link" %></td>
+            <td><%= simulation.arbitrage_opportunity.strategy %></td>
+            <td class="num"><%= format_amount(simulation.initial_amount, simulation.initial_currency) %></td>
+            <td class="num"><%= simulation.final_amount&.to_s("F") || "&mdash;" %></td>
+            <td class="num <%= roi_class(simulation.net_profit) %>"><%= format_amount(simulation.net_profit, simulation.initial_currency) %></td>
+            <td class="num <%= roi_class(simulation.net_roi) %>"><%= format_roi(simulation.net_roi) %></td>
+            <td><span class="<%= status_class(simulation.status) %>"><%= simulation.status %></span></td>
+            <td class="whitespace-normal text-xs"><%= simulation.market_data_timestamp&.iso8601 || "&mdash;" %></td>
+            <td><%= time_ago_in_words(simulation.created_at) %> ago</td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

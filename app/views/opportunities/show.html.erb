@@ -1,6 +1,6 @@
 <div class="page-header">
   <h1><%= @opportunity.strategy.titleize %> &middot; <%= @opportunity.route_label %></h1>
-  <p class="muted">
+  <p class="muted text-sm">
     Detected <%= time_ago_in_words(@opportunity.detected_at) %> ago &middot;
     last seen <%= time_ago_in_words(@opportunity.last_seen_at) %> ago &middot;
     status <span class="<%= status_class(@opportunity.status) %>"><%= @opportunity.status %></span>
@@ -8,82 +8,91 @@
 </div>
 
 <div class="summary-grid">
-  <div class="summary-card">
-    <span class="muted">Initial capital</span>
-    <strong><%= format_amount(@opportunity.initial_amount, @opportunity.initial_currency) %></strong>
+  <div class="card summary-card">
+    <span class="muted text-xs">Initial capital</span>
+    <strong class="tabular-nums"><%= format_amount(@opportunity.initial_amount, @opportunity.initial_currency) %></strong>
   </div>
-  <div class="summary-card">
-    <span class="muted">Final amount</span>
-    <strong><%= format_amount(@opportunity.final_amount, final_currency(@opportunity)) %></strong>
+  <div class="card summary-card">
+    <span class="muted text-xs">Final amount</span>
+    <strong class="tabular-nums"><%= format_amount(@opportunity.final_amount, final_currency(@opportunity)) %></strong>
   </div>
-  <div class="summary-card">
-    <span class="muted">Net profit</span>
-    <strong class="<%= roi_class(@opportunity.net_profit) %>"><%= format_amount(@opportunity.net_profit, @opportunity.initial_currency) %></strong>
+  <div class="card summary-card">
+    <span class="muted text-xs">Net profit</span>
+    <strong class="tabular-nums <%= roi_class(@opportunity.net_profit) %>"><%= format_amount(@opportunity.net_profit, @opportunity.initial_currency) %></strong>
   </div>
-  <div class="summary-card">
-    <span class="muted">Net ROI</span>
-    <strong class="<%= roi_class(@opportunity.net_roi) %>"><%= format_roi(@opportunity.net_roi) %></strong>
+  <div class="card summary-card">
+    <span class="muted text-xs">Net ROI</span>
+    <strong class="tabular-nums <%= roi_class(@opportunity.net_roi) %>"><%= format_roi(@opportunity.net_roi) %></strong>
   </div>
-  <div class="summary-card">
-    <span class="muted">Total fees (in <%= @opportunity.initial_currency %>)</span>
-    <strong><%= format_amount(@opportunity.total_fees, @opportunity.initial_currency) %></strong>
+  <div class="card summary-card">
+    <span class="muted text-xs">Total fees (in <%= @opportunity.initial_currency %>)</span>
+    <strong class="tabular-nums"><%= format_amount(@opportunity.total_fees, @opportunity.initial_currency) %></strong>
   </div>
-  <div class="summary-card">
-    <span class="muted">Max slippage</span>
-    <strong><%= @opportunity.estimated_slippage ? format("%.4f%%", @opportunity.estimated_slippage * 100) : "&mdash;" %></strong>
+  <div class="card summary-card">
+    <span class="muted text-xs">Max slippage</span>
+    <strong class="tabular-nums"><%= @opportunity.estimated_slippage ? format("%.4f%%", @opportunity.estimated_slippage * 100) : "&mdash;" %></strong>
   </div>
-  <div class="summary-card">
-    <span class="muted">Max executable capital</span>
-    <strong><%= format_amount(@opportunity.max_executable_amount, @opportunity.initial_currency) %></strong>
+  <div class="card summary-card">
+    <span class="muted text-xs">Max executable capital</span>
+    <strong class="tabular-nums"><%= format_amount(@opportunity.max_executable_amount, @opportunity.initial_currency) %></strong>
   </div>
 </div>
 
 <% if @legs.any? %>
   <h2>Conversion legs</h2>
-  <table class="market-table">
-    <thead>
-      <tr>
-        <th>#</th>
-        <th>Market</th>
-        <th>Side</th>
-        <th>Conversion</th>
-        <th class="num">Amount in</th>
-        <th class="num">Amount out</th>
-        <th class="num">Effective price</th>
-        <th class="num">Fee</th>
-        <th class="num">Slippage</th>
-        <th class="num">Levels</th>
-      </tr>
-    </thead>
-    <tbody>
-      <% @legs.each_with_index do |leg, index| %>
+  <div class="data-table-container">
+    <table class="data-table">
+      <thead>
         <tr>
-          <td><%= index + 1 %></td>
-          <td><%= leg["market_id"] %></td>
-          <td><%= leg["side"] %></td>
-          <td><%= leg["from_currency"] %> &rarr; <%= leg["to_currency"] %></td>
-          <td class="num"><%= leg["input_amount"] %></td>
-          <td class="num"><%= leg["output_amount"] %></td>
-          <td class="num"><%= leg["effective_price"] %></td>
-          <td class="num"><%= leg["fee_amount"] %></td>
-          <td class="num"><%= leg["slippage"] %></td>
-          <td class="num"><%= leg["levels_consumed"] %></td>
+          <th>#</th>
+          <th>Market</th>
+          <th>Side</th>
+          <th>Conversion</th>
+          <th class="num">Amount in</th>
+          <th class="num">Amount out</th>
+          <th class="num">Effective price</th>
+          <th class="num">Fee</th>
+          <th class="num">Slippage</th>
+          <th class="num">Levels</th>
         </tr>
-      <% end %>
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        <% @legs.each_with_index do |leg, index| %>
+          <tr>
+            <td><%= index + 1 %></td>
+            <td><%= leg["market_id"] %></td>
+            <td><%= leg["side"] %></td>
+            <td><%= leg["from_currency"] %> &rarr; <%= leg["to_currency"] %></td>
+            <td class="num"><%= leg["input_amount"] %></td>
+            <td class="num"><%= leg["output_amount"] %></td>
+            <td class="num"><%= leg["effective_price"] %></td>
+            <td class="num"><%= leg["fee_amount"] %></td>
+            <td class="num"><%= leg["slippage"] %></td>
+            <td class="num"><%= leg["levels_consumed"] %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
 <% else %>
   <h2>Rate comparison</h2>
-  <table class="market-table">
-    <tbody>
-      <tr><td>Direct market</td><td><%= @opportunity.cycle["direct_market_id"] %></td></tr>
-      <tr><td>Indirect markets</td><td><%= (@opportunity.cycle["indirect_market_ids"] || []).join(", ") %></td></tr>
-      <tr><td>Direct rate</td><td><%= @opportunity.cycle["direct_rate"] %></td></tr>
-      <tr><td>Indirect rate</td><td><%= @opportunity.cycle["indirect_rate"] %></td></tr>
-      <tr><td>Advantage</td><td class="<%= roi_class(@opportunity.cycle["advantage_percentage"].to_f) %>"><%= @opportunity.cycle["advantage_percentage"] %>%</td></tr>
-    </tbody>
-  </table>
+  <div class="data-table-container">
+    <table class="data-table">
+      <tbody>
+        <tr><td>Direct market</td><td><%= @opportunity.cycle["direct_market_id"] %></td></tr>
+        <tr><td>Indirect markets</td><td><%= (@opportunity.cycle["indirect_market_ids"] || []).join(", ") %></td></tr>
+        <tr><td>Direct rate</td><td class="num"><%= @opportunity.cycle["direct_rate"] %></td></tr>
+        <tr><td>Indirect rate</td><td class="num"><%= @opportunity.cycle["indirect_rate"] %></td></tr>
+        <tr>
+          <td>Advantage</td>
+          <td class="num <%= roi_class(@opportunity.cycle["advantage_percentage"].to_f) %>"><%= @opportunity.cycle["advantage_percentage"] %>%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 <% end %>
 
-<%= link_to "Simulate this opportunity", new_simulation_path(opportunity_id: @opportunity.id) %> &middot;
-<%= link_to "&larr; Back to opportunities".html_safe, opportunities_path %>
+<div class="mt-4 flex gap-2">
+  <%= link_to "Simulate this opportunity", new_simulation_path(opportunity_id: @opportunity.id), class: "btn btn-primary" %>
+  <%= link_to "&larr; Back to opportunities".html_safe, opportunities_path, class: "btn" %>
+</div>

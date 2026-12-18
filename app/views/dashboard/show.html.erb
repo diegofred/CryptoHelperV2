@@ -1,6 +1,6 @@
 <div class="page-header">
   <h1>Overview</h1>
-  <p class="muted">
+  <p class="muted text-sm">
     Market data:
     <span class="<%= data_status_class %>"><%= data_status_label %></span>
     <% if @stats.latest_update_at %>
@@ -10,26 +10,26 @@
 </div>
 
 <div class="summary-grid">
-  <div class="summary-card">
-    <span class="muted">Markets monitored</span>
-    <strong><%= @stats.markets_monitored %></strong>
+  <div class="card summary-card">
+    <span class="muted text-xs">Markets monitored</span>
+    <strong class="text-xl tabular-nums"><%= @stats.markets_monitored %></strong>
   </div>
-  <div class="summary-card">
-    <span class="muted">Active opportunities</span>
-    <strong><%= @stats.active_opportunities %></strong>
+  <div class="card summary-card">
+    <span class="muted text-xs">Active opportunities</span>
+    <strong class="text-xl tabular-nums"><%= @stats.active_opportunities %></strong>
   </div>
-  <div class="summary-card">
-    <span class="muted">Best current net ROI</span>
-    <strong class="<%= roi_class(@stats.best_roi_opportunity&.net_roi) %>">
+  <div class="card summary-card">
+    <span class="muted text-xs">Best current net ROI</span>
+    <strong class="text-xl tabular-nums <%= roi_class(@stats.best_roi_opportunity&.net_roi) %>">
       <%= format_roi(@stats.best_roi_opportunity&.net_roi) %>
     </strong>
     <% if @stats.best_roi_opportunity %>
-      <span class="muted"><%= @stats.best_roi_opportunity.route_label %> (<%= @stats.best_roi_opportunity.strategy %>)</span>
+      <span class="muted text-xs"><%= @stats.best_roi_opportunity.route_label %> (<%= @stats.best_roi_opportunity.strategy %>)</span>
     <% end %>
   </div>
-  <div class="summary-card">
-    <span class="muted">Potential net profit</span>
-    <strong class="<%= roi_class(@stats.best_roi_opportunity&.net_profit) %>">
+  <div class="card summary-card">
+    <span class="muted text-xs">Potential net profit</span>
+    <strong class="text-xl tabular-nums <%= roi_class(@stats.best_roi_opportunity&.net_profit) %>">
       <%= format_amount(@stats.best_roi_opportunity&.net_profit, @stats.best_roi_opportunity&.initial_currency) %>
     </strong>
   </div>
@@ -39,28 +39,33 @@
 <%= profitability_chart_svg(@stats.profitability_series) %>
 
 <h2>Recent opportunities</h2>
-<table class="market-table">
-  <thead>
-    <tr>
-      <th>Route</th>
-      <th>Strategy</th>
-      <th class="num">Net ROI</th>
-      <th>Status</th>
-      <th>Last seen</th>
-    </tr>
-  </thead>
-  <tbody>
-    <% @stats.recent_opportunities.each do |opportunity| %>
-      <tr>
-        <td><%= link_to opportunity.route_label, opportunity_path(opportunity) %></td>
-        <td><%= opportunity.strategy %></td>
-        <td class="num <%= roi_class(opportunity.net_roi) %>"><%= format_roi(opportunity.net_roi) %></td>
-        <td class="<%= status_class(opportunity.status) %>"><%= opportunity.status %></td>
-        <td><%= time_ago_in_words(opportunity.last_seen_at) %> ago</td>
-      </tr>
-    <% end %>
-    <% if @stats.recent_opportunities.empty? %>
-      <tr><td colspan="5" class="muted">No opportunities detected yet.</td></tr>
-    <% end %>
-  </tbody>
-</table>
+<% if @stats.recent_opportunities.empty? %>
+  <%= render "shared/empty_state",
+        title: "No opportunities detected yet",
+        description: "Detections from the arbitrage engine will appear here as they are found." %>
+<% else %>
+  <div class="data-table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Route</th>
+          <th>Strategy</th>
+          <th class="num">Net ROI</th>
+          <th>Status</th>
+          <th>Last seen</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @stats.recent_opportunities.each do |opportunity| %>
+          <tr>
+            <td><%= link_to opportunity.route_label, opportunity_path(opportunity), class: "link" %></td>
+            <td><%= opportunity.strategy %></td>
+            <td class="num <%= roi_class(opportunity.net_roi) %>"><%= format_roi(opportunity.net_roi) %></td>
+            <td><span class="<%= status_class(opportunity.status) %>"><%= opportunity.status %></span></td>
+            <td class="whitespace-normal"><%= time_ago_in_words(opportunity.last_seen_at) %> ago</td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

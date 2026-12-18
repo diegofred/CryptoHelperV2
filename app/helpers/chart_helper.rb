@@ -27,12 +27,12 @@ module ChartHelper
     safe_svg <<~SVG
       <svg viewBox="0 0 #{width} #{height}" class="chart" role="img" aria-label="Historical profitability">
         <line x1="#{padding}" y1="#{zero_y}" x2="#{width - padding}" y2="#{zero_y}"
-              stroke="#4b5563" stroke-dasharray="4 3" stroke-width="1" />
-        <polyline fill="none" stroke="#4ade80" stroke-width="2"
+              style="stroke: var(--color-line)" stroke-dasharray="4 3" stroke-width="1" />
+        <polyline fill="none" style="stroke: var(--color-positive)" stroke-width="2"
                   points="#{points.join(' ')}" />
-        <text x="#{padding}" y="#{height - 1}" fill="#8b93a3" font-size="10">#{first_time}</text>
-        <text x="#{width - padding}" y="#{height - 1}" fill="#8b93a3" font-size="10" text-anchor="end">#{last_time}</text>
-        <text x="#{padding}" y="#{padding + 8}" fill="#8b93a3" font-size="10">#{format('%.2f%%', max_roi)}</text>
+        <text x="#{padding}" y="#{height - 1}" style="fill: var(--color-muted)" font-size="10">#{first_time}</text>
+        <text x="#{width - padding}" y="#{height - 1}" style="fill: var(--color-muted)" font-size="10" text-anchor="end">#{last_time}</text>
+        <text x="#{padding}" y="#{padding + 8}" style="fill: var(--color-muted)" font-size="10">#{format('%.2f%%', max_roi)}</text>
       </svg>
     SVG
   end
@@ -42,7 +42,7 @@ module ChartHelper
   def empty_chart(width, height)
     safe_svg <<~SVG
       <svg viewBox="0 0 #{width} #{height}" class="chart">
-        <text x="#{width / 2}" y="#{height / 2}" fill="#8b93a3" text-anchor="middle">No profitability history yet</text>
+        <text x="#{width / 2}" y="#{height / 2}" style="fill: var(--color-muted)" text-anchor="middle">No profitability history yet</text>
       </svg>
     SVG
   end

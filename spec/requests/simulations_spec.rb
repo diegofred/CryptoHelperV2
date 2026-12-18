@@ -39,9 +39,9 @@ RSpec.describe "Simulations pages", type: :request do
       stub_request(:post, "https://www.buda.com/api/v2/markets/btc-clp/quotations")
         .to_return(status: 200, body: {
           "quotation" => {
-            "amount" => ["1.0", "BTC"], "base_exchanged" => ["1.0", "BTC"],
-            "fee" => ["0.8", "CLP"], "incomplete" => false,
-            "quote_balance_change" => ["99.2", "CLP"], "quote_exchanged" => ["100.0", "CLP"],
+            "amount" => [ "1.0", "BTC" ], "base_exchanged" => [ "1.0", "BTC" ],
+            "fee" => [ "0.8", "CLP" ], "incomplete" => false,
+            "quote_balance_change" => [ "99.2", "CLP" ], "quote_exchanged" => [ "100.0", "CLP" ],
             "type" => "ask_given_size"
           }
         }.to_json, headers: { "Content-Type" => "application/json" })
