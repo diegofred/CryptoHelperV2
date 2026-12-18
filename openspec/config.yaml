@@ -1,0 +1,71 @@
+schema: spec-driven
+
+context: |
+  Domain: CryptoHelperV2 — a Rails 8.1 arbitrage monitor for Buda.com markets.
+  Simulation only: the application must never submit real trading orders or withdrawals (poc.md §11).
+  Tech stack:
+    - Framework: Ruby on Rails 8.1 (modular monolith: presentation / domain / infrastructure)
+    - Frontend: ERB / Hotwire (Turbo & Stimulus)
+    - Backend: Ruby domain services under app/services, support code under app/lib
+    - Storage: PostgreSQL (Active Record)
+    - Background jobs: Solid Queue (Active Job), tables in the primary database
+    - Market data: Buda REST adapter + separate WebSocket consumer process (bin/market_data)
+    - Tests: RSpec + FactoryBot; outbound HTTP blocked by WebMock except in `live_api: true` specs
+    - Dev runtime: `bin/rails server`, `bin/jobs`, and `bin/market_data` as separate processes
+    - Security: Brakeman for vulnerability scanning
+    - Code quality: RuboCop with the Rails Omakase style guide
+  TDD discipline (non-negotiable):
+    - Follow Red–Green–Refactor strictly.
+    - For every behavior in the specs, write failing tests FIRST, then implement.
+  Project conventions (non-negotiable):
+    - BigDecimal only for financial calculations — never Float. Build decimals from strings
+      (BigDecimal("0.8") / d("0.8") in specs). Enforced by spec/lint/no_floats_spec.rb.
+    - The arbitrage engine must not depend on Buda-specific API responses; exchange adapters
+      implement a common interface.
+    - Operational settings come from environment variables with defaults (app/lib/app_settings.rb,
+      read at call time; stub with ENV.replace in tests).
+    - BUDA_API_KEY / BUDA_API_SECRET are optional, never logged, never exposed to the frontend.
+    - No real trading orders or withdrawals, ever.
+    - Long-lived processes (web server, bin/jobs, bin/market_data) must never run inside
+      ordinary request processes.
+  Task conventions:
+    - Group tasks under `## N. Group Name` headings.
+    - Every task must be a checkbox in the form `- [ ] N.M Task description`.
+    - Each task must be small, focused, reference the relevant spec scenario, and sequence:
+      tests → implementation → refactor.
+    - Check off tasks as you complete them one-by-one or a section at a time.
+
+rules:
+  proposal:
+    - Include a rollback plan.
+    - Identify affected layers (presentation / domain / infrastructure) and the slices in
+      docs/slices.md the change touches.
+    - When the change exposes or modifies functionality consumed outside the web UI (jobs,
+      the WebSocket market_data process, scheduled detection), document how each consumer
+      is affected; state why API-equivalent endpoints are not applicable when they are not.
+    - When the change exposes or modifies an operation suitable for agent or tool integration,
+      propose MCP actions when appropriate; document why they are not applicable otherwise.
+  specs:
+    - Use Given/When/Then format.
+    - Reference existing patterns before inventing new ones (see app/services and app/lib
+      for the adapter and service conventions).
+  testing:
+    - Write tests before implementation (TDD approach).
+    - Ensure all spec scenarios have corresponding test coverage.
+    - Use deterministic fixtures for all financial math; build decimals from strings.
+    - Keep outbound HTTP mocked with WebMock; never hit the real Buda API unless the spec
+      is tagged `live_api: true`.
+    - Keep the no-floats lint spec (spec/lint/no_floats_spec.rb) green for all new code.
+
+operations:
+  apply:
+    guidance:
+      - Run focused tests before the full suite: `bundle exec rspec spec/path/to/spec`
+      - Run full test suite: `bundle exec rspec`
+      - Run security analysis: `bundle exec brakeman`
+      - Run code quality checks: `bundle exec rubocop`
+      - Do not run `bin/rails server`, `bin/jobs`, or `bin/market_data` during the apply phase
+      - Prefer small, focused diffs; keep each implementation change under ~30 lines when possible
+  archive:
+    guidance:
+      - Summarize the archive outcome before finishing, noting any spec deltas applied.
